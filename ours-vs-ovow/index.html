@@ -133,7 +133,7 @@ button[aria-pressed="true"] { background: #111; color: #fff; }
 
   // Grouped by evaluation scope: [sectionTitle, [[key, label, unit, decimals], ...]]
   const metricGroups = [
-    ["Keyframe (initial 3D scene)", [
+    ["Measurements from one keyframe", [
       ["collision_rate", "Collision rate ↓", "%", 1],
       ["penetration_m", "Penetration ↓", "m", 3],
       ["chamfer_distance_m", "CD ↓", "GT m", 3],
@@ -146,7 +146,7 @@ button[aria-pressed="true"] { background: #111; color: #fff; }
       ["peak_linear_velocity_m_s", "Linear velocity ↓", "m/s", 2],
       ["peak_angular_velocity_rad_s", "Angular velocity ↓", "rad/s", 2],
     ]],
-    ["Video Sequence (keyframe → end)", [
+    ["Mean over video sequence", [
       ["mask_iou", "2D-IoU ↑", "%", 1],
       ["psnr_db", "PSNR ↑", "dB", 1],
       ["lpips", "LPIPS ↓", "", 3],
