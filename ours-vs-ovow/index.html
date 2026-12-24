@@ -44,11 +44,12 @@ h1 { font-size: 24px; margin: 0 0 16px; }
 .bar i { display: block; height: 14px; min-width: 2px; }
 .bar .val { text-align: right; font-variant-numeric: tabular-nums; }
 .note { margin: 12px 0 0; font-size: 12px; color: #555; }
+#metrics { margin-top: 32px; }
 .tools {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0 10px;
+  margin: 0 0 10px;
 }
 button {
   font: 600 13px system-ui, -apple-system, sans-serif;
@@ -102,8 +103,6 @@ button[aria-pressed="true"] { background: #111; color: #fff; }
 <body>
 <main>
   <h1>Ours vs. OVOW (MOVi-D)</h1>
-  <div id="metrics"></div>
-  <p class="note">Mean across 8 MOVi-D scenes</p>
 
   <div class="tools">
     <button id="camera" aria-pressed="true" type="button">Camera view</button>
@@ -121,6 +120,9 @@ button[aria-pressed="true"] { background: #111; color: #fff; }
     <div>OVOW</div>
   </div>
   <div id="rows"></div>
+
+  <div id="metrics"></div>
+  <p class="note">Mean across 8 MOVi-D scenes</p>
 </main>
 <script>
 (() => {
