@@ -49,6 +49,12 @@ h1 { font-size: 24px; margin: 0 0 20px; }
   object-fit: cover;
   background: #eee;
 }
+.strip4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: 4px;
+}
+.strip4 img { aspect-ratio: 1 / 1; }
 </style>
 </head>
 <body>
@@ -67,6 +73,24 @@ h1 { font-size: 24px; margin: 0 0 20px; }
         <span>OVOW</span>
       </div>
       <img src="ours-vs-ovow/videos/val_2373_camera_poster.jpg" alt="Ours vs. OVOW preview">
+    </a>
+    <a class="card" href="object-detection/">
+      <div class="card-head">
+        <h2 class="card-title">Object Detection: Ours vs. REST3D (MOVi-D)</h2>
+        <span class="card-meta">8 scenes →</span>
+      </div>
+      <div class="cols">
+        <span>Input</span>
+        <span>GT</span>
+        <span>Ours</span>
+        <span>REST3D</span>
+      </div>
+      <div class="strip4">
+        <img src="object-detection/images/val_2373_input.jpg" alt="Input">
+        <img src="object-detection/images/val_2373_gt.jpg" alt="GT">
+        <img src="object-detection/images/val_2373_ours.jpg" alt="Ours">
+        <img src="object-detection/images/val_2373_rest3d.jpg" alt="REST3D">
+      </div>
     </a>
   </div>
 </main>

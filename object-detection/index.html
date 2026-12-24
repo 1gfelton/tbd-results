@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object Detection: Ours vs. REST3D (MOVi-D)</title>
+<style>
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+}
+main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 16px; }
+.group { margin-top: 18px; }
+.group:first-of-type { margin-top: 0; }
+.group-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+  margin: 0 0 10px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px 24px;
+}
+.metric h2 { font-size: 13px; margin: 0 0 5px; }
+.metric h2 small { font-weight: 400; color: #666; }
+.bar {
+  display: grid;
+  grid-template-columns: 4.2em minmax(0, 1fr) 3.4em;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  margin: 2px 0;
+}
+.bar i { display: block; height: 14px; min-width: 2px; }
+.bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+.note { margin: 12px 0 0; font-size: 12px; color: #555; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 24px 0 10px;
+  font-size: 13px;
+  color: #444;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; display: inline-block; }
+.heads {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+  border-bottom: 2px solid #111;
+  padding: 8px 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.heads, .row {
+  display: grid;
+  grid-template-columns: 3.6em repeat(4, minmax(0, 1fr));
+  column-gap: 4px;
+}
+.heads div { padding-left: 4px; }
+.row {
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+}
+.scene-id { font-weight: 700; grid-row: 1 / 3; }
+.row img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1 / 1;
+  background: #eee;
+}
+.sub {
+  padding: 5px 4px 0;
+  font-size: 12.5px;
+  color: #444;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .heads, .row { grid-template-columns: 2.6em repeat(4, minmax(0, 1fr)); column-gap: 2px; }
+  .heads div, .sub { padding-left: 2px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Object Detection: Ours vs. REST3D (MOVi-D)</h1>
+  <div id="metrics"></div>
+  <p class="note">8 MOVi-D scenes · 87 GT objects · IoU ≥ 0.5</p>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:#2ecc71"></i>Found (IoU ≥ 0.5)</span>
+    <span><i class="swatch" style="border:2px dashed #ef4444;background:transparent"></i>Missed GT (!id)</span>
+    <span><i class="swatch" style="border:2px dashed #ff00c8;background:rgba(255,0,200,0.35)"></i>Extra / Dup (+)</span>
+  </div>
+
+  <div class="heads">
+    <div></div>
+    <div>Input</div>
+    <div>GT</div>
+    <div>Ours</div>
+    <div>REST3D</div>
+  </div>
+  <div id="rows"></div>
+</main>
+<script>
+(() => {
+  const data = {"summary": {"ours": {"scenes": 8, "gt_objects": 87, "gt_objects_found": 79, "objects": 89, "duplicates": 7, "spurious": 1, "micro_recall": 0.908, "micro_precision": 0.888, "micro_f1": 0.898, "macro_recall": 0.908, "macro_precision": 0.891, "macro_f1": 0.897, "mean_iou": 0.848}, "rest3d": {"scenes": 8, "gt_objects": 87, "gt_objects_found": 46, "objects": 50, "duplicates": 2, "spurious": 0, "micro_recall": 0.529, "micro_precision": 0.92, "micro_f1": 0.672, "macro_recall": 0.542, "macro_precision": 0.931, "macro_f1": 0.676, "mean_iou": 0.525}}, "scenes": [{"name": "val_2373", "label": "2373", "gt_objects": 13, "ours": {"found": 13, "f1": 0.963, "iou": 0.92}, "rest3d": {"found": 9, "f1": 0.783, "iou": 0.668}, "media": {"input": "images/val_2373_input.jpg", "gt": "images/val_2373_gt.jpg", "ours": "images/val_2373_ours.jpg", "rest3d": "images/val_2373_rest3d.jpg"}}, {"name": "val_3835", "label": "3835", "gt_objects": 12, "ours": {"found": 11, "f1": 0.88, "iou": 0.88}, "rest3d": {"found": 6, "f1": 0.6, "iou": 0.482}, "media": {"input": "images/val_3835_input.jpg", "gt": "images/val_3835_gt.jpg", "ours": "images/val_3835_ours.jpg", "rest3d": "images/val_3835_rest3d.jpg"}}, {"name": "val_4385", "label": "4385", "gt_objects": 8, "ours": {"found": 7, "f1": 0.778, "iou": 0.884}, "rest3d": {"found": 4, "f1": 0.615, "iou": 0.532}, "media": {"input": "images/val_4385_input.jpg", "gt": "images/val_4385_gt.jpg", "ours": "images/val_4385_ours.jpg", "rest3d": "images/val_4385_rest3d.jpg"}}, {"name": "val_4852", "label": "4852", "gt_objects": 8, "ours": {"found": 8, "f1": 1.0, "iou": 0.923}, "rest3d": {"found": 5, "f1": 0.769, "iou": 0.607}, "media": {"input": "images/val_4852_input.jpg", "gt": "images/val_4852_gt.jpg", "ours": "images/val_4852_ours.jpg", "rest3d": "images/val_4852_rest3d.jpg"}}, {"name": "val_4866", "label": "4866", "gt_objects": 11, "ours": {"found": 10, "f1": 0.87, "iou": 0.827}, "rest3d": {"found": 5, "f1": 0.625, "iou": 0.383}, "media": {"input": "images/val_4866_input.jpg", "gt": "images/val_4866_gt.jpg", "ours": "images/val_4866_ours.jpg", "rest3d": "images/val_4866_rest3d.jpg"}}, {"name": "val_4970", "label": "4970", "gt_objects": 9, "ours": {"found": 8, "f1": 0.941, "iou": 0.813}, "rest3d": {"found": 5, "f1": 0.714, "iou": 0.542}, "media": {"input": "images/val_4970_input.jpg", "gt": "images/val_4970_gt.jpg", "ours": "images/val_4970_ours.jpg", "rest3d": "images/val_4970_rest3d.jpg"}}, {"name": "val_5397", "label": "5397", "gt_objects": 10, "ours": {"found": 8, "f1": 0.842, "iou": 0.786}, "rest3d": {"found": 7, "f1": 0.824, "iou": 0.686}, "media": {"input": "images/val_5397_input.jpg", "gt": "images/val_5397_gt.jpg", "ours": "images/val_5397_ours.jpg", "rest3d": "images/val_5397_rest3d.jpg"}}, {"name": "val_7097", "label": "7097", "gt_objects": 16, "ours": {"found": 14, "f1": 0.903, "iou": 0.751}, "rest3d": {"found": 5, "f1": 0.476, "iou": 0.298}, "media": {"input": "images/val_7097_input.jpg", "gt": "images/val_7097_gt.jpg", "ours": "images/val_7097_ours.jpg", "rest3d": "images/val_7097_rest3d.jpg"}}]};
+  const methods = [
+    ["ours", "Ours", "#1240e0"],
+    ["rest3d", "REST3D", "#222"],
+  ];
+
+  const metricGroups = [
+    ["Keyframe Object Detection", [
+      ["micro_recall", "Recall ↑", "%", 1],
+      ["micro_precision", "Precision ↑", "%", 1],
+      ["micro_f1", "F1 ↑", "%", 1],
+      ["mean_iou", "Mean IoU ↑", "%", 1],
+      ["duplicates", "Duplicates ↓", "", 0],
+      ["spurious", "Spurious ↓", "", 0],
+    ]],
+  ];
+
+  document.getElementById("metrics").innerHTML = metricGroups.map(([title, specs]) => {
+    const items = specs.map(([key, label, unit, decimals]) => {
+      const vals = methods.map(([m]) => data.summary[m][key] * (unit === "%" ? 100 : 1));
+      const top = unit === "%" ? 100 : Math.max(...vals, 1);
+      const bars = methods.map(([, name, color], idx) => {
+        const v = vals[idx];
+        const pct = Math.max(0, Math.min(100, (100 * v) / top));
+        return `<div class="bar"><span>${name}</span><i style="width:${pct.toFixed(1)}%;background:${color}"></i><span class="val">${v.toFixed(decimals)}</span></div>`;
+      }).join("");
+      return `<section class="metric"><h2>${label} <small>${unit}</small></h2>${bars}</section>`;
+    }).join("");
+    return `<div class="group"><div class="group-title">${title}</div><div class="metrics">${items}</div></div>`;
+  }).join("");
+
+  const fmtStat = (rep, gt) =>
+    `<div class="sub">${rep.found} of ${gt} found · F1 ${(rep.f1 * 100).toFixed(1)}%</div>`;
+
+  document.getElementById("rows").innerHTML = data.scenes.map(scene => `<div class="row">
+    <div class="scene-id">${scene.label}</div>
+    <img src="${scene.media.input}" alt="${scene.name} input" loading="lazy">
+    <img src="${scene.media.gt}" alt="${scene.name} GT" loading="lazy">
+    <img src="${scene.media.ours}" alt="${scene.name} Ours" loading="lazy">
+    <img src="${scene.media.rest3d}" alt="${scene.name} REST3D" loading="lazy">
+    <div style="grid-column:2"></div>
+    <div class="sub">${scene.gt_objects} objects</div>
+    ${fmtStat(scene.ours, scene.gt_objects)}
+    ${fmtStat(scene.rest3d, scene.gt_objects)}
+  </div>`).join("");
+})();
+</script>
+</body>
+</html>
