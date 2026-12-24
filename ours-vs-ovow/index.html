@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ours vs. OVOW (REST3D)</title>
+<style>
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font: 14px/1.4 system-ui, -apple-system, sans-serif;
+}
+main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 16px; }
+.group { margin-top: 18px; }
+.group:first-of-type { margin-top: 0; }
+.group-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #555;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+  margin: 0 0 10px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px 24px;
+}
+.metric h2 { font-size: 13px; margin: 0 0 5px; }
+.metric h2 small { font-weight: 400; color: #666; }
+.bar {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) 3.4em;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  margin: 2px 0;
+}
+.bar i { display: block; height: 14px; min-width: 2px; }
+.bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+.note { margin: 12px 0 0; font-size: 12px; color: #555; }
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 10px;
+}
+button {
+  font: 600 13px system-ui, -apple-system, sans-serif;
+  padding: 6px 12px;
+  border: 1px solid #222;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+button[aria-pressed="true"] { background: #111; color: #fff; }
+.heads {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+  border-bottom: 2px solid #111;
+  padding: 8px 0 6px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.heads, .row {
+  display: grid;
+  grid-template-columns: 3.6em repeat(4, minmax(0, 1fr));
+}
+.heads div { padding-left: 6px; }
+.row {
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+}
+.scene-id { font-weight: 700; grid-row: 1 / 3; }
+.row video {
+  grid-column: 2 / 6;
+  width: 100%;
+  display: block;
+  aspect-ratio: 4 / 1;
+  background: #eee;
+}
+.sub {
+  padding: 5px 6px 0;
+  font-size: 12.5px;
+  color: #444;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .heads, .row { grid-template-columns: 2.6em repeat(4, minmax(0, 1fr)); }
+  .heads div, .sub { padding-left: 3px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ours vs. OVOW (MOVi-D)</h1>
+  <div id="metrics"></div>
+  <p class="note">REST3D protocol · mean across 8 MOVi-D scenes</p>
+
+  <div class="tools">
+    <button id="camera" aria-pressed="true" type="button">Camera view</button>
+    <button id="side" aria-pressed="false" type="button">Side view</button>
+    <button id="slow" aria-pressed="false" type="button">½ speed</button>
+    <button id="toggle-play" aria-pressed="false" type="button">Pause</button>
+    <button id="restart" type="button">Restart</button>
+  </div>
+
+  <div class="heads">
+    <div></div>
+    <div>Input Video</div>
+    <div>GT</div>
+    <div>Ours</div>
+    <div>OVOW</div>
+  </div>
+  <div id="rows"></div>
+</main>
+<script>
+(() => {
+  const data = {"summary": {"kubric": {"scenes": 8, "objects": 90, "failed_scenes": 0, "failure_rate": 0.0, "collision_rate": {"mean": 0.019230769230769232, "std": 0.05087983290508829}, "stable_rate": {"mean": 0.7139204545454545, "std": 0.14208103205609277}, "position_drift_m": {"mean": 0.20445957661519149, "std": 0.1549052320014509}, "peak_linear_velocity_m_s": {"mean": 0.6653857515711579, "std": 0.3383991920034321}, "peak_angular_velocity_rad_s": {"mean": 0.7848020850303412, "std": 0.43339232143517376}, "penetration_m": {"mean": 0.0027926169940755818, "std": 0.001708876159583988}, "chamfer_distance_m": {"mean": 6.909752339380522e-15, "std": 4.70695876354731e-15}, "f_score": {"mean": 1.0, "std": 0.0}, "scale_to_gt": {"mean": 1.0000000000000013, "std": 2.9030793025059693e-15}, "mask_iou": {"mean": 0.7482871735703808, "std": 0.1749490715407376}, "mask_iou_keyframe": {"mean": 0.9980983492358178, "std": 0.0008928958691359012}, "psnr_db": {"mean": 12.640229565086337, "std": 2.263472501886852}, "lpips": {"mean": 0.3222538527297346, "std": 0.0969948494436208}}, "ours": {"scenes": 8, "objects": 88, "failed_scenes": 0, "failure_rate": 0.0, "collision_rate": {"mean": 0.16756854256854256, "std": 0.169722118360868}, "stable_rate": {"mean": 0.32595147907647903, "std": 0.10859047114492568}, "position_drift_m": {"mean": 0.035061048759158484, "std": 0.019422716723105932}, "peak_linear_velocity_m_s": {"mean": 0.44042692422723756, "std": 0.16037639224267833}, "peak_angular_velocity_rad_s": {"mean": 5.349660263195449, "std": 1.4133907871870341}, "penetration_m": {"mean": 0.008047216108211826, "std": 0.004212538227784318}, "chamfer_distance_m": {"mean": 0.23972949916957906, "std": 0.11702526335459745}, "f_score": {"mean": 0.34084032088723504, "std": 0.1261506272015941}, "scale_to_gt": {"mean": 11.339005015466944, "std": 4.669128513557162}, "mask_iou": {"mean": 0.39931909127362564, "std": 0.11587833675096837}, "mask_iou_keyframe": {"mean": 0.6253008695266491, "std": 0.09195812225715633}, "psnr_db": {"mean": 9.444204168628334, "std": 1.767331376566402}, "lpips": {"mean": 0.4263827602035905, "std": 0.09868208284091667}}, "ovow": {"scenes": 8, "objects": 100, "failed_scenes": 0, "failure_rate": 0.0, "collision_rate": {"mean": 0.7491596638655462, "std": 0.15651967034855288}, "stable_rate": {"mean": 0.11909722222222222, "std": 0.12107604535049883}, "position_drift_m": {"mean": 0.5216505817843672, "std": 1.0837179166654949}, "peak_linear_velocity_m_s": {"mean": 1.4314115438176027, "std": 1.592310165867767}, "peak_angular_velocity_rad_s": {"mean": 13.03111092442074, "std": 5.3056635215982615}, "penetration_m": {"mean": 0.03417222214259299, "std": 0.02996392008189609}, "chamfer_distance_m": {"mean": 0.6388289178042625, "std": 0.21172269770919694}, "f_score": {"mean": 0.08374080476448093, "std": 0.023992383215468215}, "scale_to_gt": {"mean": 11.467125818966583, "std": 5.996448742206928}, "mask_iou": {"mean": 0.16134602482613786, "std": 0.08969891054762517}, "mask_iou_keyframe": {"mean": 0.26943818368413835, "std": 0.07008221745411676}, "psnr_db": {"mean": 8.281369760961134, "std": 2.2573947940114873}, "lpips": {"mean": 0.5476718317496738, "std": 0.17058738326219808}}}, "scenes": [{"name": "val_2373", "label": "2373", "keyframe": 4, "methods": {"kubric": {"stable": 7, "objects": 13, "collision_rate": 0.0, "chamfer_distance_m": 5.755342354677475e-15, "f_score": 1.0, "position_drift_m": 0.27430638477677105, "mask_iou": 0.5170145223630598}, "ours": {"stable": 3, "objects": 14, "collision_rate": 0.14285714285714285, "chamfer_distance_m": 0.23917443097835234, "f_score": 0.37937349310378177, "position_drift_m": 0.03898292279276143, "mask_iou": 0.4489707711669153}, "ovow": {"stable": 0, "objects": 28, "collision_rate": 0.9285714285714286, "chamfer_distance_m": 0.3470803521934366, "f_score": 0.10576356877162399, "position_drift_m": 0.3155790038521647, "mask_iou": 0.12245698254059893}}, "media": {"camera": {"src": "videos/val_2373_camera.mp4", "poster": "videos/val_2373_camera_poster.jpg"}, "side": {"src": "videos/val_2373_side.mp4", "poster": "videos/val_2373_side_poster.jpg"}}}, {"name": "val_3835", "label": "3835", "keyframe": 5, "methods": {"kubric": {"stable": 6, "objects": 13, "collision_rate": 0.15384615384615385, "chamfer_distance_m": 6.7564244872627625e-15, "f_score": 1.0, "position_drift_m": 0.4622990395190819, "mask_iou": 0.5585426182141986}, "ours": {"stable": 4, "objects": 14, "collision_rate": 0.42857142857142855, "chamfer_distance_m": 0.22805066545768987, "f_score": 0.3075137725739879, "position_drift_m": 0.07771084490014998, "mask_iou": 0.25182599597521155}, "ovow": {"stable": 0, "objects": 17, "collision_rate": 0.7647058823529411, "chamfer_distance_m": 0.4164773794923702, "f_score": 0.10059796090485301, "position_drift_m": 0.16042630737568042, "mask_iou": 0.08175962504514818}}, "media": {"camera": {"src": "videos/val_3835_camera.mp4", "poster": "videos/val_3835_camera_poster.jpg"}, "side": {"src": "videos/val_3835_side.mp4", "poster": "videos/val_3835_side_poster.jpg"}}}, {"name": "val_4385", "label": "4385", "keyframe": 8, "methods": {"kubric": {"stable": 6, "objects": 8, "collision_rate": 0.0, "chamfer_distance_m": 1.6567867338256786e-15, "f_score": 1.0, "position_drift_m": 0.08223234867855422, "mask_iou": 0.8498741434456937}, "ours": {"stable": 4, "objects": 10, "collision_rate": 0.0, "chamfer_distance_m": 0.3461119854839779, "f_score": 0.10419369919991994, "position_drift_m": 0.016523057618373926, "mask_iou": 0.41534238750193164}, "ovow": {"stable": 1, "objects": 9, "collision_rate": 0.6666666666666666, "chamfer_distance_m": 1.1046413909204857, "f_score": 0.0386544035437002, "position_drift_m": 0.029459448921130133, "mask_iou": 0.3284003621688154}}, "media": {"camera": {"src": "videos/val_4385_camera.mp4", "poster": "videos/val_4385_camera_poster.jpg"}, "side": {"src": "videos/val_4385_side.mp4", "poster": "videos/val_4385_side_poster.jpg"}}}, {"name": "val_4852", "label": "4852", "keyframe": 5, "methods": {"kubric": {"stable": 7, "objects": 8, "collision_rate": 0.0, "chamfer_distance_m": 9.908164990036114e-15, "f_score": 1.0, "position_drift_m": 0.07304991379947799, "mask_iou": 0.9728981948904558}, "ours": {"stable": 4, "objects": 8, "collision_rate": 0.0, "chamfer_distance_m": 0.07782720562764725, "f_score": 0.5717906659148018, "position_drift_m": 0.02228539058592126, "mask_iou": 0.596394247638385}, "ovow": {"stable": 3, "objects": 8, "collision_rate": 0.5, "chamfer_distance_m": 0.667237932902977, "f_score": 0.09818077382331844, "position_drift_m": 0.08974919019915213, "mask_iou": 0.2678954864881573}}, "media": {"camera": {"src": "videos/val_4852_camera.mp4", "poster": "videos/val_4852_camera_poster.jpg"}, "side": {"src": "videos/val_4852_side.mp4", "poster": "videos/val_4852_side_poster.jpg"}}}, {"name": "val_4866", "label": "4866", "keyframe": 4, "methods": {"kubric": {"stable": 10, "objects": 11, "collision_rate": 0.0, "chamfer_distance_m": 1.7751038206042778e-14, "f_score": 1.0, "position_drift_m": 0.14331097055354977, "mask_iou": 0.8696060315676525}, "ours": {"stable": 2, "objects": 11, "collision_rate": 0.18181818181818182, "chamfer_distance_m": 0.15665106404475493, "f_score": 0.4452509826668559, "position_drift_m": 0.01785006068531988, "mask_iou": 0.4557784384111652}, "ovow": {"stable": 2, "objects": 10, "collision_rate": 0.6, "chamfer_distance_m": 0.6259286045416688, "f_score": 0.05476478684790362, "position_drift_m": 0.11327206418689595, "mask_iou": 0.14475634818471797}}, "media": {"camera": {"src": "videos/val_4866_camera.mp4", "poster": "videos/val_4866_camera_poster.jpg"}, "side": {"src": "videos/val_4866_side.mp4", "poster": "videos/val_4866_side_poster.jpg"}}}, {"name": "val_4970", "label": "4970", "keyframe": 4, "methods": {"kubric": {"stable": 7, "objects": 10, "collision_rate": 0.0, "chamfer_distance_m": 3.823866831817018e-15, "f_score": 1.0, "position_drift_m": 0.4363235290707476, "mask_iou": 0.5618264844983941}, "ours": {"stable": 3, "objects": 8, "collision_rate": 0.0, "chamfer_distance_m": 0.4856279209756057, "f_score": 0.2981970255957516, "position_drift_m": 0.031043341313111057, "mask_iou": 0.2678766260174624}, "ovow": {"stable": 1, "objects": 6, "collision_rate": 0.8333333333333334, "chamfer_distance_m": 0.5899394511549255, "f_score": 0.08026016171173744, "position_drift_m": 0.04650440535925799, "mask_iou": 0.17453401401390936}}, "media": {"camera": {"src": "videos/val_4970_camera.mp4", "poster": "videos/val_4970_camera_poster.jpg"}, "side": {"src": "videos/val_4970_side.mp4", "poster": "videos/val_4970_side_poster.jpg"}}}, {"name": "val_5397", "label": "5397", "keyframe": 5, "methods": {"kubric": {"stable": 8, "objects": 11, "collision_rate": 0.0, "chamfer_distance_m": 3.4986375601783824e-15, "f_score": 1.0, "position_drift_m": 0.10378386026744901, "mask_iou": 0.7011501524311714}, "ours": {"stable": 2, "objects": 9, "collision_rate": 0.4444444444444444, "chamfer_distance_m": 0.190442791687144, "f_score": 0.3299395023264189, "position_drift_m": 0.051208644132286193, "mask_iou": 0.2723372164649968}, "ovow": {"stable": 0, "objects": 12, "collision_rate": 1.0, "chamfer_distance_m": 0.6933521618524578, "f_score": 0.11084418809135338, "position_drift_m": 3.379612106508715, "mask_iou": 0.033998552547751}}, "media": {"camera": {"src": "videos/val_5397_camera.mp4", "poster": "videos/val_5397_camera_poster.jpg"}, "side": {"src": "videos/val_5397_side.mp4", "poster": "videos/val_5397_side_poster.jpg"}}}, {"name": "val_7097", "label": "7097", "keyframe": 16, "methods": {"kubric": {"stable": 12, "objects": 16, "collision_rate": 0.0, "chamfer_distance_m": 6.127757551203973e-15, "f_score": 1.0, "position_drift_m": 0.06037056625590044, "mask_iou": 0.9553852411524205}, "ours": {"stable": 6, "objects": 14, "collision_rate": 0.14285714285714285, "chamfer_distance_m": 0.19394992910146047, "f_score": 0.29046342571636247, "position_drift_m": 0.02488412804534414, "mask_iou": 0.4860270470129366}, "ovow": {"stable": 1, "objects": 10, "collision_rate": 0.7, "chamfer_distance_m": 0.6659740693757791, "f_score": 0.08086059442135736, "position_drift_m": 0.03860212787194106, "mask_iou": 0.13696682762000473}}, "media": {"camera": {"src": "videos/val_7097_camera.mp4", "poster": "videos/val_7097_camera_poster.jpg"}, "side": {"src": "videos/val_7097_side.mp4", "poster": "videos/val_7097_side_poster.jpg"}}}]};
+  const methods = [
+    ["kubric", "GT", "#999"],
+    ["ours", "Ours", "#1240e0"],
+    ["ovow", "OVOW", "#222"],
+  ];
+
+  // Grouped by evaluation scope: [sectionTitle, [[key, label, unit, decimals], ...]]
+  const metricGroups = [
+    ["Keyframe (initial 3D scene)", [
+      ["collision_rate", "Collision rate ↓", "%", 1],
+      ["penetration_m", "Penetration ↓", "m", 3],
+      ["chamfer_distance_m", "CD ↓", "GT m", 3],
+      ["f_score", "F-Score ↑", "%", 1],
+    ]],
+    ["1 s Simulation (from rest)", [
+      ["failure_rate", "Failure rate ↓", "%", 1],
+      ["stable_rate", "Stable rate ↑", "%", 1],
+      ["position_drift_m", "Position drift ↓", "m", 3],
+      ["peak_linear_velocity_m_s", "Linear velocity ↓", "m/s", 2],
+      ["peak_angular_velocity_rad_s", "Angular velocity ↓", "rad/s", 2],
+    ]],
+    ["Video Sequence (keyframe → end)", [
+      ["mask_iou", "2D-IoU ↑", "%", 1],
+      ["psnr_db", "PSNR ↑", "dB", 1],
+      ["lpips", "LPIPS ↓", "", 3],
+    ]],
+  ];
+
+  document.getElementById("metrics").innerHTML = metricGroups.map(([title, specs]) => {
+    const items = specs.map(([key, label, unit, decimals]) => {
+      const vals = methods.map(([m]) => {
+        const entry = data.summary[m][key];
+        const raw = typeof entry === "number" ? entry : entry.mean;
+        return raw * (unit === "%" ? 100 : 1);
+      });
+      const top = unit === "%" ? 100 : Math.max(...vals, 1e-6);
+      const bars = methods.map(([, name, color], idx) => {
+        const v = vals[idx];
+        const pct = Math.max(0, Math.min(100, (100 * v) / top));
+        return `<div class="bar"><span>${name}</span><i style="width:${pct.toFixed(1)}%;background:${color}"></i><span class="val">${v.toFixed(decimals)}</span></div>`;
+      }).join("");
+      return `<section class="metric"><h2>${label} <small>${unit}</small></h2>${bars}</section>`;
+    }).join("");
+    return `<div class="group"><div class="group-title">${title}</div><div class="metrics">${items}</div></div>`;
+  }).join("");
+
+  const fmtSub = m => `<div class="sub">${m ? `${m.stable} of ${m.objects} stable` : "Does not load"}</div>`;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rowsEl = document.getElementById("rows");
+  rowsEl.innerHTML = data.scenes.map((scene, idx) => `<div class="row">
+    <div class="scene-id">${scene.label}</div>
+    <video data-index="${idx}" muted loop playsinline ${reducedMotion ? "controls" : "autoplay"} preload="auto"></video>
+    <div style="grid-column:2"></div>
+    ${methods.map(([m]) => fmtSub(scene.methods[m])).join("")}
+  </div>`).join("");
+
+  const videos = [...rowsEl.querySelectorAll("video")];
+  const btnCamera = document.getElementById("camera");
+  const btnSide = document.getElementById("side");
+  const btnSlow = document.getElementById("slow");
+  const btnPlay = document.getElementById("toggle-play");
+  const btnRestart = document.getElementById("restart");
+
+  let paused = reducedMotion;
+
+  function playbackRate() {
+    return btnSlow.getAttribute("aria-pressed") === "true" ? 0.5 : 1.0;
+  }
+
+  function syncPlayState(video) {
+    video.defaultPlaybackRate = playbackRate();
+    video.playbackRate = playbackRate();
+    if (paused) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+  }
+
+  function setView(viewName) {
+    btnCamera.setAttribute("aria-pressed", String(viewName === "camera"));
+    btnSide.setAttribute("aria-pressed", String(viewName === "side"));
+    videos.forEach(video => {
+      const scene = data.scenes[Number(video.dataset.index)];
+      const media = scene.media[viewName];
+      video.poster = media.poster;
+      video.src = media.src;
+      syncPlayState(video);
+    });
+  }
+
+  btnCamera.addEventListener("click", () => setView("camera"));
+  btnSide.addEventListener("click", () => setView("side"));
+  btnSlow.addEventListener("click", () => {
+    btnSlow.setAttribute("aria-pressed", String(playbackRate() === 1.0));
+    videos.forEach(syncPlayState);
+  });
+  btnPlay.addEventListener("click", () => {
+    paused = !paused;
+    btnPlay.setAttribute("aria-pressed", String(paused));
+    btnPlay.textContent = paused ? "Play" : "Pause";
+    videos.forEach(syncPlayState);
+  });
+  btnRestart.addEventListener("click", () => {
+    paused = false;
+    btnPlay.setAttribute("aria-pressed", "false");
+    btnPlay.textContent = "Pause";
+    videos.forEach(v => { v.currentTime = 0; syncPlayState(v); });
+  });
+
+  setView("camera");
+})();
+</script>
+</body>
+</html>
